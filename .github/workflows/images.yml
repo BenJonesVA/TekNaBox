@@ -19,6 +19,7 @@ jobs:
       contents: read
       packages: write # publish to ghcr.io
     strategy:
+      fail-fast: false # one image failing should not cancel the other
       matrix:
         include:
           - name: api # FastAPI; also runs the worker
