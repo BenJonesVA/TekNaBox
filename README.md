@@ -173,22 +173,40 @@ The agent installs as a systemd service, enrolls once, and maintains a persisten
 
 ---
 
+## Updating
+
+GitHub Actions builds `ghcr.io/benjonesva/teknabox-api` (API and worker) and
+`ghcr.io/benjonesva/teknabox-ui` for amd64 and arm64. No login is needed to pull them.
+To update:
+
+```bash
+cd platform
+git pull                  # compose file and the agent bundle, which is served from this checkout
+docker compose pull
+docker compose up -d
+```
+
+`latest` follows `master`, and each build is also tagged `sha-<short commit>`.
+Set `TEKNABOX_TAG` in `.env` to pin a version.
+
+---
+
 ## Development
 
-All development is done through Docker. Rebuild individual services after code changes:
+All development is done through Docker. Build individual services after code changes:
 
 ```bash
 cd platform
 
-# Rebuild a specific service
-docker compose build api && docker compose up -d api
-docker compose build ui && docker compose up -d ui
+# Build a specific service from this checkout
+docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build api worker
+docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build ui
 
 # Tail logs
 docker compose logs -f api
 docker compose logs -f ui
 
-# Enable Swagger docs — set ENVIRONMENT=development in server/.env, then:
+# Enable Swagger docs — set ENVIRONMENT=development in platform/.env, run docker compose up -d api, then:
 # http://localhost:8005/docs
 ```
 
@@ -222,7 +240,8 @@ python test_flow.py --base-url http://localhost:8005
 ```
 teknabox/
 ├── platform/
-│   ├── docker-compose.yml
+│   ├── docker-compose.yml       # Runs the published images
+│   ├── docker-compose.build.yml # Override: build from this checkout
 │   ├── server/
 │   │   ├── app/
 │   │   │   ├── api/v1/          # FastAPI routers

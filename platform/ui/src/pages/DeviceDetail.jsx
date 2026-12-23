@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
 import { api } from '../lib/api'
+import { API_BASE, WS_BASE } from '../lib/config'
 import {
   StatusBadge, Spinner, Alert, Modal, CodeBlock,
   Table, TR, TD, PageHeader
@@ -639,7 +640,7 @@ export default function DeviceDetail() {
     }
   }
 
-  const apiBase = import.meta.env.VITE_API_BASE || import.meta.env.VITE_WS_BASE || ''
+  const apiBase = API_BASE || WS_BASE
 
   const openTerminal = async () => {
     try {
@@ -947,7 +948,7 @@ export default function DeviceDetail() {
             <label className="label">New Enrollment Secret</label>
             <CodeBlock>{resetResult.enrollment_secret}</CodeBlock>
             <p className="text-xs text-slate-600 mt-2">Run on the target machine:</p>
-            <CodeBlock>{`curl -fsSL ${import.meta.env.VITE_API_BASE}/v1/agent/bootstrap | sudo bash -s -- --secret ${resetResult.enrollment_secret}`}</CodeBlock>
+            <CodeBlock>{`curl -fsSL ${API_BASE}/v1/agent/bootstrap | sudo bash -s -- --secret ${resetResult.enrollment_secret}`}</CodeBlock>
           </div>
           <button onClick={() => setResetResult(null)} className="btn-primary w-full mt-4">Done</button>
         </Modal>

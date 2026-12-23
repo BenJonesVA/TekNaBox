@@ -6,7 +6,8 @@ Complete Docker deployment — API + Worker + UI + Database + Cache.
 
 ```
 platform/
-├── docker-compose.yml    ← Single compose file for everything
+├── docker-compose.yml        ← Runs everything from the published images
+├── docker-compose.build.yml  ← Override: build from this checkout
 ├── .env                  ← Your secrets (copy from .env.example)
 ├── .env.example
 ├── server/               ← FastAPI backend
@@ -28,14 +29,29 @@ cp .env.example .env
 # Edit .env — fill in passwords, generate SECRET_KEY:
 # python3 -c "import secrets; print(secrets.token_hex(32))"
 
-# 2. Build and start
-docker compose build
+# 2. Start (pulls the published images)
 docker compose up -d
 
 # 3. Verify everything is running
 docker compose ps
 docker compose logs api --tail=20
 ```
+
+## Updating
+
+GitHub Actions builds `ghcr.io/benjonesva/teknabox-api` (API and worker) and
+`ghcr.io/benjonesva/teknabox-ui` for amd64 and arm64. No login is needed to pull them.
+To update:
+
+```bash
+cd platform
+git pull                  # compose file and the agent bundle, which is served from this checkout
+docker compose pull
+docker compose up -d
+```
+
+`latest` follows `master`, and each build is also tagged `sha-<short commit>`.
+Set `TEKNABOX_TAG` in `.env` to pin a version.
 
 ## Services
 
@@ -95,9 +111,9 @@ The agent installs as a systemd service (`teknabox-agent`) and connects outbound
 docker compose logs -f
 docker compose logs api -f
 
-# Rebuild and restart a service after code changes
-docker compose build api && docker compose up -d api
-docker compose build ui && docker compose up -d ui
+# Build from this checkout after code changes
+docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build api worker
+docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build ui
 
 # Restart a service
 docker compose restart api

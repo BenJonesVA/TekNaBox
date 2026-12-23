@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../lib/api'
+import { API_BASE } from '../lib/config'
 import {
   PageHeader, StatusBadge, Spinner, Empty, Modal,
   Alert, Table, TR, TD, CodeBlock
@@ -361,7 +362,7 @@ function CreateDeviceModal({ sites, onClose, onCreated }) {
     setError('')
     try {
       const data = await api.createDevice({ name, site_id: siteId, role })
-      const bootstrapUrl = `${import.meta.env.VITE_API_BASE}/v1/agent/bootstrap`
+      const bootstrapUrl = `${API_BASE}/v1/agent/bootstrap`
       onCreated(data.enrollment_secret, name, bootstrapUrl)
     } catch (err) {
       setError(err.message)

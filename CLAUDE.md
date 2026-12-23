@@ -13,13 +13,13 @@ TekNaBox is an MSP (Managed Service Provider) RMM platform with two components:
 ### Platform (platform/)
 
 ```bash
-# Start the full stack
+# Start the full stack (pulls prebuilt images from ghcr.io)
 cd platform
 docker compose up -d
 
-# Rebuild and restart a specific service after code changes
-docker compose build api && docker compose up -d api
-docker compose build ui && docker compose up -d ui
+# Build from this checkout after code changes
+docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build api worker
+docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build ui
 
 # Tail logs
 docker compose logs -f api

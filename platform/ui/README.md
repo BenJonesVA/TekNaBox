@@ -43,7 +43,8 @@ Then copy `dist/` into the server container and rebuild.
 |----------|---------|-------------|
 | `VITE_API_BASE` | `""` (proxied) | API base URL for production builds |
 
-For production, set in `.env.local`:
+The Docker image reads `VITE_API_BASE` and `VITE_WS_BASE` when the container starts, so
+set them in `platform/.env`. For `npm run dev` or a build without Docker, use `.env.local`:
 ```
 VITE_API_BASE=https://yourserver.com
 ```

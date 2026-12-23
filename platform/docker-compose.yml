@@ -33,9 +33,7 @@ services:
       retries: 5
 
   api:
-    build:
-      context: ./server
-      dockerfile: docker/Dockerfile.api
+    image: ghcr.io/benjonesva/teknabox-api:${TEKNABOX_TAG:-latest}
     restart: unless-stopped
     depends_on:
       db:
@@ -61,9 +59,7 @@ services:
       - "127.0.0.1:8005:8000"  # localhost only — NPM routes agent traffic here
 
   worker:
-    build:
-      context: ./server
-      dockerfile: docker/Dockerfile.api
+    image: ghcr.io/benjonesva/teknabox-api:${TEKNABOX_TAG:-latest}
     restart: unless-stopped
     command: python -m app.workers.main
     depends_on:
@@ -90,13 +86,11 @@ services:
       - internal
 
   ui:
-    build:
-      context: ./ui
-      dockerfile: Dockerfile
-      args:
-        VITE_WS_BASE: ${VITE_WS_BASE}
-        VITE_API_BASE: ${VITE_API_BASE}
+    image: ghcr.io/benjonesva/teknabox-ui:${TEKNABOX_TAG:-latest}
     restart: unless-stopped
+    environment:
+      VITE_WS_BASE: ${VITE_WS_BASE:-}
+      VITE_API_BASE: ${VITE_API_BASE:-}
     depends_on:
       - api
     ports:

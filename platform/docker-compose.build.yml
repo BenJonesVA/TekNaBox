@@ -1,0 +1,16 @@
+# Build from this checkout instead of pulling the published images:
+#   docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
+services:
+  api:
+    image: teknabox-api:local
+    build:
+      context: ./server
+      dockerfile: docker/Dockerfile.api
+  worker:
+    image: teknabox-api:local
+    build:
+      context: ./server
+      dockerfile: docker/Dockerfile.api
+  ui:
+    image: teknabox-ui:local
+    build: ./ui
